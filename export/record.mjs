@@ -178,18 +178,30 @@ async function toGif(src, dest, trimSec = 1.1) {
   const palette = path.join(TMP, 'palette.png');
   // trim starts inside the frozen t=0 span (see loopSequence in recordFilm),
   // so the GIF opens and closes on identical full-reveal frames.
-  // 520px / 12fps / 48 colors keeps the file ~10MB.
+  // HQ: 720px / 14fps / 96 colors / sierra dithering — legible node text,
+  // no bayer crosshatch (~25MB). A lighter fallback is written alongside.
   await run(ffmpegPath, [
     '-y', '-ss', String(trimSec), '-i', src, '-t', '14',
-    '-vf', 'fps=12,scale=520:-1:flags=lanczos,palettegen=max_colors=48',
+    '-vf', 'fps=14,scale=720:-2:flags=lanczos,palettegen=max_colors=96',
     palette,
   ]);
   await run(ffmpegPath, [
     '-y', '-ss', String(trimSec), '-i', src, '-t', '14', '-i', palette,
-    '-lavfi', 'fps=12,scale=520:-1:flags=lanczos [x]; [x][1:v] paletteuse=dither=bayer:bayer_scale=5',
+    '-lavfi', 'fps=14,scale=720:-2:flags=lanczos [x]; [x][1:v] paletteuse=dither=sierra2_4a',
     '-loop', '0', dest,
   ]);
-  log(`gif → ${path.basename(dest)} (trim @ ${trimSec.toFixed(2)}s)`);
+  const sm = dest.replace('.gif', '-sm.gif');
+  await run(ffmpegPath, [
+    '-y', '-ss', String(trimSec), '-i', src, '-t', '14',
+    '-vf', 'fps=12,scale=640:-2:flags=lanczos,palettegen=max_colors=64',
+    palette.replace('.png', 'B.png'),
+  ]);
+  await run(ffmpegPath, [
+    '-y', '-ss', String(trimSec), '-i', src, '-t', '14', '-i', palette.replace('.png', 'B.png'),
+    '-lavfi', 'fps=12,scale=640:-2:flags=lanczos [x]; [x][1:v] paletteuse=dither=sierra2_4a',
+    '-loop', '0', sm,
+  ]);
+  log(`gif → ${path.basename(dest)} + ${path.basename(sm)} (trim @ ${trimSec.toFixed(2)}s)`);
 }
 
 /* ------------------------------ stills ------------------------------ */

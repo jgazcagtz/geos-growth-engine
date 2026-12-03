@@ -9,7 +9,7 @@ plus the 14-second seamless loop, driven by Playwright and composed with ffmpeg.
 | --- | --- | --- |
 | `exports/gtm-engine-1080x1350.mp4` | 1080×1350 · 4:5 | LinkedIn feed |
 | `exports/gtm-engine-1920x1080.mp4` | 1920×1080 · 16:9 | presentations |
-| `exports/gtm-engine-loop.gif` | 720w · 20fps · 14s | seamless loop |
+| `exports/gtm-engine-loop.gif` | 720w · 14fps · 14s · HQ sierra | seamless loop (`-sm.gif` = 640w light variant) |
 | `exports/preview-1080x1350@2x.png` | 2160×2700 | high-res static preview |
 | `public/og-cover.png` | 1200×630 | Open Graph / LinkedIn card |
 
