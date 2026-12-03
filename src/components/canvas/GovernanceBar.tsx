@@ -37,6 +37,7 @@ export function GovernanceBar({ bootIndex = 0 }: { bootIndex?: number }) {
     <motion.div
       role="button"
       tabIndex={0}
+      data-nodeid="governance"
       aria-label="Governance layer — controls that apply to every layer of the engine"
       aria-pressed={isSelected}
       className={`gov-bar${isSelected ? ' node--selected' : ''}`}

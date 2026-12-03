@@ -95,13 +95,13 @@ export function ChannelsNode() {
               key={ch.id}
               className={`chan-chip${currentChannel === ch.id ? ' chan-chip--hot' : ''}`}
               data-stage={ch.stage ?? 'mvp'}
-              title={ch.note}
+              title={ch.viaNote ? `${ch.note} — ${ch.viaNote}` : ch.note}
             >
-              {ch.label}
+              <span>{ch.label}</span>
             </span>
           ))}
         </div>
-        <div className="chan-note">selected per action by context, preferences & learned results</div>
+        <div className="chan-note">selected per action by context, preferences & learned results · <span className="chan-note-apollo">email + tasks run in Apollo Sequences</span></div>
       </div>
     </>
   );
@@ -171,6 +171,7 @@ export function HumanNode() {
           )}
         </div>
       </div>
+      <div className="node-foot">CRM synced via Apollo · Salesforce</div>
     </>
   );
 }

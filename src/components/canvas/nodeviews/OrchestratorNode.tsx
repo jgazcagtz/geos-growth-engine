@@ -1,10 +1,11 @@
 import type { CSSProperties } from 'react';
 import { Compass } from 'lucide-react';
+import { ApolloBadge } from '../../brand/ApolloBadge';
 import { useEngine } from '../../../state/EngineContext';
 
 const QUESTIONS: { k: string; head: string; sub: string; full: string }[] = [
   { k: 'WHO', head: 'accounts that matter', sub: 'ICP fit · intent · stage', full: 'Which account deserves attention right now?' },
-  { k: 'WHY', head: 'timing triggers', sub: 'funding · pricing visits · usage shift', full: 'Why does it matter now?' },
+  { k: 'WHY', head: 'timing triggers', sub: 'funding · intent (Apollo) · usage shift', full: 'Why does it matter now?' },
   { k: 'WHAT', head: 'next best action', sub: 'playbook step + message context', full: 'What is the next best action?' },
   { k: 'WHICH', head: 'channel & owner', sub: 'email · WhatsApp · tasks', full: 'Which channel and owner should execute it?' },
 ];
@@ -45,6 +46,10 @@ export function OrchestratorNode() {
         ) : (
           <span className="node-tag">core</span>
         )}
+      </div>
+      <div className="orch-intent">
+        <ApolloBadge variant="mini" />
+        <span>Buying Intent → the WHY now behind every play</span>
       </div>
 
       <div className="node-body">

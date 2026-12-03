@@ -22,13 +22,13 @@ function mk(id: LayoutId, w: number, h: number, nodes: SystemNode[], edges: Edge
 
 const COLUMNS_NODES: SystemNode[] = [
   { id: 'signals-1p', kind: 'sources', title: 'First-party signals', rect: { x: 8, y: 26, w: 200, h: 318 } },
-  { id: 'signals-ext', kind: 'sources', title: 'External signals', rect: { x: 8, y: 366, w: 200, h: 246 } },
+  { id: 'signals-ext', kind: 'sources', title: 'External signals', rect: { x: 8, y: 366, w: 200, h: 260 } },
   { id: 'account-graph', kind: 'intelligence', title: 'Account Graph', rect: { x: 246, y: 140, w: 208, h: 452 } },
   { id: 'orchestrator', kind: 'decision', title: 'AI Growth Orchestrator', rect: { x: 492, y: 92, w: 262, h: 512 } },
   { id: 'lifecycle', kind: 'execution', title: 'Growth lifecycle', rect: { x: 790, y: 26, w: 284, h: 172 } },
   { id: 'channels', kind: 'execution', title: 'Channel orchestration', rect: { x: 790, y: 218, w: 284, h: 132 } },
-  { id: 'human', kind: 'execution', title: 'Human-in-the-loop', rect: { x: 790, y: 370, w: 284, h: 174 } },
-  { id: 'outcomes', kind: 'outcome', title: 'Pipeline · adoption · revenue', rect: { x: 790, y: 564, w: 284, h: 116 } },
+  { id: 'human', kind: 'execution', title: 'Human-in-the-loop', rect: { x: 790, y: 370, w: 284, h: 186 } },
+  { id: 'outcomes', kind: 'outcome', title: 'Pipeline · adoption · revenue', rect: { x: 790, y: 576, w: 284, h: 112 } },
   { id: 'experiments', kind: 'learning', title: 'Experimentation & measurement', rect: { x: 492, y: 624, w: 262, h: 106 } },
   { id: 'governance', kind: 'control', title: 'Governance', rect: { x: 8, y: 738, w: 1064, h: 40 } },
 ];
@@ -50,7 +50,7 @@ const COLUMNS_EDGES: EdgeSpec[] = [
 
 const ORBIT_NODES: SystemNode[] = [
   { id: 'signals-1p', kind: 'sources', title: 'First-party signals', rect: { x: 40, y: 20, w: 230, h: 310 } },
-  { id: 'signals-ext', kind: 'sources', title: 'External signals', rect: { x: 300, y: 20, w: 240, h: 220 } },
+  { id: 'signals-ext', kind: 'sources', title: 'External signals', rect: { x: 300, y: 20, w: 240, h: 232 } },
   { id: 'account-graph', kind: 'intelligence', title: 'Account Graph', rect: { x: 30, y: 340, w: 250, h: 460 } },
   { id: 'orchestrator', kind: 'decision', title: 'AI Growth Orchestrator', rect: { x: 560, y: 150, w: 280, h: 500 } },
   { id: 'lifecycle', kind: 'execution', title: 'Growth lifecycle', rect: { x: 880, y: 20, w: 330, h: 172 } },
@@ -79,13 +79,13 @@ const ORBIT_EDGES: EdgeSpec[] = [
 const LOOP_NODES: SystemNode[] = [
   { id: 'governance', kind: 'control', title: 'Governance', rect: { x: 8, y: 8, w: 1064, h: 36 } },
   { id: 'signals-1p', kind: 'sources', title: 'First-party signals', rect: { x: 8, y: 56, w: 200, h: 330 } },
-  { id: 'signals-ext', kind: 'sources', title: 'External signals', rect: { x: 8, y: 406, w: 200, h: 250 } },
+  { id: 'signals-ext', kind: 'sources', title: 'External signals', rect: { x: 8, y: 406, w: 200, h: 262 } },
   { id: 'account-graph', kind: 'intelligence', title: 'Account Graph', rect: { x: 232, y: 96, w: 208, h: 452 } },
   { id: 'orchestrator', kind: 'decision', title: 'AI Growth Orchestrator', rect: { x: 464, y: 56, w: 262, h: 530 } },
   { id: 'lifecycle', kind: 'execution', title: 'Growth lifecycle', rect: { x: 756, y: 56, w: 316, h: 168 } },
   { id: 'channels', kind: 'execution', title: 'Channel orchestration', rect: { x: 756, y: 244, w: 316, h: 132 } },
-  { id: 'human', kind: 'execution', title: 'Human-in-the-loop', rect: { x: 756, y: 396, w: 316, h: 174 } },
-  { id: 'outcomes', kind: 'outcome', title: 'Pipeline · adoption · revenue', rect: { x: 756, y: 590, w: 316, h: 130 } },
+  { id: 'human', kind: 'execution', title: 'Human-in-the-loop', rect: { x: 756, y: 396, w: 316, h: 186 } },
+  { id: 'outcomes', kind: 'outcome', title: 'Pipeline · adoption · revenue', rect: { x: 756, y: 602, w: 316, h: 122 } },
   { id: 'experiments', kind: 'learning', title: 'Experimentation & measurement', rect: { x: 464, y: 616, w: 262, h: 110 } },
 ];
 

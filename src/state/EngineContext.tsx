@@ -240,6 +240,15 @@ export function EngineProvider({ children }: { children: ReactNode }) {
     document.documentElement.lang = lang;
   }, [lang]);
 
+  /* the cinematic driver swaps layout/stage for the film and restores them */
+  useEffect(() => {
+    document.documentElement.dataset.layout = layout;
+    (window as unknown as { __GEOS_ENGINE?: unknown }).__GEOS_ENGINE = { setLayout, setStage };
+    return () => {
+      delete (window as unknown as { __GEOS_ENGINE?: unknown }).__GEOS_ENGINE;
+    };
+  }, [layout, setLayout, setStage]);
+
   /* ------------------------------ selection ------------------------------ */
 
   const [selected, setSelected] = useState<NodeId | null>(null);

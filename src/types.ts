@@ -179,6 +179,10 @@ export interface SignalItem {
   status?: 'connected' | 'potential';
   /** build stage at which this signal joins the system */
   stage?: ViewStage;
+  /** what powers this signal — apollo = native Apollo.io capability */
+  via?: 'apollo' | 'system';
+  /** official Apollo feature name when via === 'apollo' */
+  viaNote?: string;
 }
 
 export interface SignalGroup {
@@ -195,6 +199,10 @@ export interface Channel {
   note: string;
   /** build stage at which this channel is wired up */
   stage?: ViewStage;
+  /** what executes this channel — apollo = runs through Apollo */
+  via?: 'apollo' | 'system';
+  /** official Apollo feature name when via === 'apollo' */
+  viaNote?: string;
 }
 
 /* ------------------------------ lifecycle ------------------------------ */

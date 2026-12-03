@@ -66,8 +66,8 @@ export const DETAILS: Record<NodeId, NodeDetail> = {
       action: 'Timing score rises; account enters the “why now” queue.',
     },
     implementation: [
-      'Clay / Amplemarket / Apollo-class enrichment APIs under license',
-      'Funding + hiring feeds from licensed data providers',
+      'Apollo.io — Company & People Enrichment (waterfall), Buying Intent, Job Postings',
+      'Lists + Company Search as the discovery surface; webhooks hand events to the graph',
       'Nightly batch + change-data-capture into the graph',
       'LLM entity matching with below-threshold human review',
     ],

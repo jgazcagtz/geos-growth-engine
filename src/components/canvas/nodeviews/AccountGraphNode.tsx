@@ -2,6 +2,7 @@ import { motion } from 'framer-motion';
 import { Network } from 'lucide-react';
 import { SCORES, deriveStage } from '../../../data/account';
 import { ACCOUNTS } from '../../../data/accounts';
+import { ApolloBadge } from '../../brand/ApolloBadge';
 import { useEngine } from '../../../state/EngineContext';
 
 const ORBIT_CHIPS = [
@@ -89,7 +90,12 @@ export function AccountGraphNode() {
         <span className="stage-badge">{stage}</span>
       </div>
 
-      <div className="node-foot">identity resolution · AI enrichment · lifecycle classification — open to interact</div>
+      <div className="node-foot">
+        <span className="foot-apollo">
+          <ApolloBadge variant="mini" /> enrichment + ICP scoring
+        </span>{' '}
+        · identity resolution · lifecycle classification — open to interact
+      </div>
     </>
   );
 }

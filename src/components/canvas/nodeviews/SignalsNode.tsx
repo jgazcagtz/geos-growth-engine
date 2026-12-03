@@ -18,6 +18,8 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { SIGNAL_GROUPS } from '../../../data/signals';
+import { isApolloPowered } from '../../../data/apollo';
+import { ApolloBadge } from '../../brand/ApolloBadge';
 import { useEngine } from '../../../state/EngineContext';
 
 const ICONS: Record<string, LucideIcon> = {
@@ -57,21 +59,24 @@ export function SignalsNode({ groupId }: { groupId: 'signals-1p' | 'signals-ext'
           <div className="node-title">{t(titleKey)}</div>
           <div className="node-sub">{t(subKey)}</div>
         </div>
+        {isApolloPowered(groupId) ? <ApolloBadge variant="mini" /> : null}
       </div>
       <div className="node-body">
         <div className="chip-cloud">
           {group.items.map((item) => {
             const Icon = ICONS[item.id];
             const later = item.status === 'potential';
+            const tip = `${item.note}${item.viaNote ? ` — ${item.viaNote}` : ''}`;
             return (
               <span
                 key={item.id}
                 className={`chip${groupId === 'signals-ext' ? ' chip--ext' : ''}${later ? ' chip--later' : ''}`}
                 data-stage={item.stage ?? 'mvp'}
-                title={later ? `${item.note} — potential · connect over time` : item.note}
+                title={later ? `${tip} — potential · connect over time` : tip}
               >
                 {Icon ? <Icon aria-hidden /> : null}
                 {item.label}
+                {item.via === 'apollo' ? <span className="via-mark" aria-label={item.viaNote}><svg width="8" height="8" viewBox="0 0 12 12" fill="none" aria-hidden><path d="M6.6 1 10 6.4H7.4L8 11 2 5.6h2.8L4.2 1h2.4Z" fill="currentColor" /></svg></span> : null}
               </span>
             );
           })}

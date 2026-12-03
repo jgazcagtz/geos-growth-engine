@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Moon, Play, RotateCcw, Sun, Zap, ZapOff } from 'lucide-react';
+import { Clapperboard, Moon, Play, RotateCcw, Sun, Zap, ZapOff } from 'lucide-react';
 import { SCENARIOS, SCENARIO_GROUPS } from '../data/simulations';
 import { LANE_MAP } from '../data/lifecycles';
 import { useEngine } from '../state/EngineContext';
+import { openCinema } from '../state/cinema';
 import type { ViewId } from '../types';
 import type { ScenarioId } from '../types';
 
@@ -100,9 +101,11 @@ export function Header() {
           </svg>
         </span>
         <span className="brand-name">
-          GEOS <em>Growth Engine</em>
+          {t('brand.name')} <em>{t('brand.em')}</em>
         </span>
-        <span className="brand-chip">{t('brand.chip')}</span>
+        <span className="brand-chip" title={t('brand.chip.tip')}>
+          {t('brand.chip')}
+        </span>
       </div>
 
       <nav className="view-tabs" aria-label="Perspectives">
@@ -179,6 +182,16 @@ export function Header() {
         </button>
         <button type="button" className="btn btn-icon" onClick={resetDemo} aria-label="Reset demo state" title="Reset demo">
           <RotateCcw size={14} aria-hidden />
+        </button>
+
+        <button
+          type="button"
+          className="btn btn-film"
+          onClick={() => openCinema('film')}
+          title={t('cine.open.tip')}
+        >
+          <Clapperboard size={13} aria-hidden />
+          <span className="btn-label">{t('cine.open')}</span>
         </button>
 
         <div className="scenario-wrap" ref={menuRef}>

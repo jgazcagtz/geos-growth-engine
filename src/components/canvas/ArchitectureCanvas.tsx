@@ -3,6 +3,7 @@ import { EDGE_FLOW } from '../../data/workflows';
 import type { EdgeId } from '../../types';
 import { useElementSize } from '../../hooks/useElementSize';
 import { useEngine } from '../../state/EngineContext';
+import { useCinemaActive, bindStage } from '../../state/cinema';
 import { NodeShell } from './NodeShell';
 import { Edges } from './Edges';
 import { GovernanceBar } from './GovernanceBar';
@@ -15,12 +16,19 @@ import { SCENARIO_MAP } from '../../data/simulations';
 
 export function ArchitectureCanvas() {
   const { sim, focusNodes, motionAllowed, feedbackPulse, compact, setCompact, graph } = useEngine();
+  const cineActive = useCinemaActive();
   const [stageRef, size] = useElementSize<HTMLDivElement>();
+  const [innerEl, setInnerEl] = useState<HTMLDivElement | null>(null);
   const [hoverEdge, setHoverEdge] = useState<EdgeId | null>(null);
 
   useEffect(() => {
     setCompact(size.w > 0 && size.w < 760);
   }, [size.w, setCompact]);
+
+  /* hand the stage to the cinematic driver while the film is on */
+  useEffect(() => {
+    bindStage(innerEl, stageRef.current);
+  }, [innerEl, stageRef, cineActive]);
 
   const scale = Math.min(size.w / graph.w, size.h / graph.h, 1);
   const focusSet = useMemo(() => (focusNodes ? new Set(focusNodes) : null), [focusNodes]);
@@ -30,7 +38,7 @@ export function ArchitectureCanvas() {
 
   /* tooltip anchor in unscaled stage coords */
   const tipInfo = (() => {
-    if (!hoverEdge) return null;
+    if (!hoverEdge || cineActive) return null;
     const flow = EDGE_FLOW[hoverEdge];
     if (!flow) return null;
     const geom = graph.geoms.find((g) => g.id === hoverEdge);
@@ -42,20 +50,25 @@ export function ArchitectureCanvas() {
   })();
 
   return (
-    <div className="stage" ref={stageRef}>
+    <div className={`stage${cineActive ? ' cine-live' : ''}`} ref={stageRef}>
       {size.w === 0 ? null : compact ? (
         <VerticalFlow />
       ) : (
         <>
           <div
             key={graph.id}
+            ref={setInnerEl}
             className="stage-inner"
+            data-fit={scale}
+            data-gw={graph.w}
+            data-gh={graph.h}
             style={{
               width: graph.w,
               height: graph.h,
               marginLeft: -graph.w / 2,
               marginTop: -graph.h / 2,
-              transform: `scale(${scale})`,
+              /* the cinematic driver owns the transform while active */
+              ...(cineActive ? {} : { transform: `scale(${scale})` }),
             }}
           >
             <Edges

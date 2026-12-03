@@ -1,6 +1,10 @@
-# GEOS — Growth Engine Operating System
+# How I would build a modern GTM engine for a B2B startup in Latin America
 
-A working prototype of how an **AI Growth Automation Engineer** would operate growth at a LatAm B2B fintech (the corporate-spend category: corporate cards, spend management, accounts payable; markets Mexico, Brazil, Colombia; mid-market ICP of 100–1,000 FTE companies).
+An interactive, cinematic operating model for AI-enabled go-to-market. GEOS is the internal build label; the public experience presents the architecture.
+
+A working prototype of how an **AI Growth Automation Engineer** would operate growth at a LatAm B2B company (mid-market ICP of 100–1,000 FTE companies across Mexico, Brazil and Colombia; default scenario in finance-operations software, with a 10-vertical library).
+
+**Powered by Apollo.io** — the sales-intelligence layer of the architecture. ICP definition · Personas · Scores, account & contact discovery, company/people enrichment, Buying Intent, Website Visitors, Sequences and bidirectional Salesforce sync are native Apollo capabilities (verified against docs.apollo.io / knowledge.apollo.io); the Account Graph, AI orchestrator, lifecycle playbooks, approval gates and the learning loop are the custom system built around them. The Apollo logo is configurable (`public/brand/apollo-logo.svg`); without it, a clean text label renders. This is an independent conceptual demonstration — not affiliated with or endorsed by Apollo.io. All data is simulated.
 
 Not an architecture infographic — a **Growth Operating System** told at two levels at once:
 
@@ -32,6 +36,20 @@ npm run preview   # serve the production build locally
 ```
 
 Static SPA (`base: './'`) — deployable to Vercel/Netlify/any static host, zero config.
+
+## The 50-second film
+
+The header **Play the film** button runs a deterministic, caption-driven cinematic walkthrough of the whole engine (camera moves, progressive node illumination, synchronized signal packets — no audio needed). Controls: play/pause, restart, 0.5×/1×/1.5×, chapter seek, fullscreen. Press Esc to exit.
+
+## Media export (LinkedIn)
+
+Reproducible local renders via Playwright + ffmpeg — see [`export/README.md`](export/README.md):
+
+```bash
+npm run build && cd export && npm install && npm run export
+```
+
+Produces `exports/gtm-engine-1080x1350.mp4` (4:5 feed), `exports/gtm-engine-1920x1080.mp4` (16:9), `exports/gtm-engine-loop.gif` (14s seamless), `exports/preview-1080x1350@2x.png` and `public/og-cover.png`.
 
 ## What to try (5-minute tour)
 
@@ -102,7 +120,7 @@ src/
 
 ## Note
 
-An interview prototype: identify growth bottlenecks, build systems that remove them, keep rules deterministic, AI probabilistic and humans in the loop — then prove with data whether it worked.
+An independent conceptual demonstration (not affiliated with or endorsed by Apollo.io): identify growth bottlenecks, build systems that remove them, keep rules deterministic, AI probabilistic and humans in the loop — then prove with data whether it worked.
 
 ## Deploy
 

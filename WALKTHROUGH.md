@@ -1,6 +1,24 @@
-# Interview Walkthrough — Growth Engine OS
+# Interview Walkthrough — The GTM Engine (GEOS, internal build)
 
 A 3–5 minute, replayable demo script plus the architecture story, assumptions, and production gaps. The product itself is the deck; this document is the crib sheet.
+
+---
+
+## The 50-second film (open with this)
+
+Press **Play the film**. A deterministic, caption-driven walkthrough of the whole architecture — seven chapters, 50 seconds, no audio:
+
+| Time | Chapter | Beat |
+| --- | --- | --- |
+| 0–5s | 00 · THE ENGINE | Full architecture reveals progressively; signal packets trace the loop |
+| 5–13s | 01 · SIGNALS | First-party events meet Apollo intelligence — Buying Intent, Website Visitors |
+| 13–20s | 02 · INTELLIGENCE | Apollo enrichment + ICP scoring fuse into one Account Graph |
+| 20–28s | 03 · DECISION | AI Orchestrator: WHO · WHY now · WHAT · WHICH — rules, AI, human gates |
+| 28–38s | 04 · EXECUTION | Apollo Sequences, WhatsApp, in-product and CRM across the four lifecycle lanes |
+| 38–45s | 05 · OUTCOMES | Pipeline, revenue, experiments — learnings loop back |
+| 45–50s | THE CLOSED LOOP | Full reveal + the thesis line |
+
+The Apollo layer is positioned explicitly: sales intelligence, enrichment, buying intent, website visitors, sequences and CRM sync are **native Apollo.io capabilities**; the Account Graph, orchestrator, playbooks and approval gates are **custom orchestration**; every number is **simulated**. The demo is an independent conceptual demonstration — not affiliated with or endorsed by Apollo.io.
 
 ---
 

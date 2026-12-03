@@ -29,7 +29,7 @@ export function DetailPanel() {
     return () => window.removeEventListener('keydown', onKey);
   }, [closePanel]);
 
-  let eyebrow = 'Growth operating system';
+  let eyebrow = t('panel.os');
   let title = mode === 'executive' ? t('panel.exec') : t('panel.home');
   if (selected) {
     eyebrow = t('panel.node');

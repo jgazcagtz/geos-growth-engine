@@ -3,6 +3,7 @@ import type { EdgeId, EdgeKind, NodeId, PacketKind } from '../../types';
 import { EDGE_STAGE, topoDistance, isSubdued } from '../../data/architecture';
 import { EDGE_FLOW } from '../../data/workflows';
 import { useEngine } from '../../state/EngineContext';
+import { registerCueEmitter } from '../../state/cinema';
 
 interface EdgesProps {
   /** current simulation edge (or null) */
@@ -173,19 +174,29 @@ export function Edges({
     };
   };
 
-  /* occasional ambient traffic — one semantic packet at a time, never a swarm */
+  /* occasional ambient traffic — one semantic packet at a time, never a swarm.
+     Suspended entirely during the cinematic film (deterministic cues only). */
   useEffect(() => {
     if (!motionAllowed) return;
     const order = graphRef.current.edges.map((e) => e.id);
     let i = Math.floor(Math.random() * order.length);
     const iv = window.setInterval(() => {
-      if (simActiveRef.current || document.hidden) return;
+      if (simActiveRef.current || document.documentElement.dataset.cinema || document.hidden) return;
       const id = order[i++ % order.length];
       runPacket(id, 2100, { ambient: true });
     }, 4200);
     return () => window.clearInterval(iv);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [motionAllowed, graph.id]);
+
+  /* cinematic cue bus — the film fires labelled packets along beats */
+  useEffect(() => {
+    registerCueEmitter((c) => {
+      runPacket(c.edge, 1150, { label: c.label });
+    });
+    return () => registerCueEmitter(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   /* simulation step packet — labelled with the event it carries */
   useEffect(() => {
@@ -254,6 +265,7 @@ export function Edges({
             }}
             className={cls}
             d={geom.d}
+            data-edgeid={geom.id}
             data-stage={EDGE_STAGE[geom.id]}
             markerEnd={simActive && geom.id === activeEdge ? 'url(#m-active)' : MARKER[geom.kind]}
           />
