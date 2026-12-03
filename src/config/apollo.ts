@@ -1,12 +1,13 @@
 /**
  * Apollo.io brand configuration — the ONLY place logo assets are declared.
  *
- * The experience ships with a clean text label. To render the official
- * Apollo logo at integration points, drop an SVG/PNG at
- * `public/brand/apollo-logo.svg` (dark-background variant, ~24px tall)
- * — the runtime picks it up and every label upgrades automatically.
- * Keep the file under 8KB and follow Apollo's brand guidelines: the mark
- * indicates integration, never endorsement, and this palette stays ours.
+ * Two variants ship side by side (both the official mark, recolored for
+ * contrast on each theme):
+ *   public/brand/apollo-logo.svg        white fill   → dark backgrounds
+ *   public/brand/apollo-logo-dark.svg   #1F1F1E fill → light backgrounds
+ *
+ * Without the files, a clean text label with a spark glyph renders instead.
+ * Usage is referential — indicates the powering platform, never endorsement.
  */
 
 export const APOLLO = {
@@ -14,29 +15,28 @@ export const APOLLO = {
   name: 'Apollo.io',
   /** Short form for tight chips. */
   short: 'Apollo',
-  /** Optional logo asset — empty string means "use the text label". */
+  /** Logo asset per theme — empty string means "use the text label". */
   logoSrc: '/brand/apollo-logo.svg',
+  logoSrcDark: '/brand/apollo-logo-dark.svg',
   /** Public docs, cited on the About card. */
   docsUrl: 'https://docs.apollo.io/',
   knowledgeUrl: 'https://knowledge.apollo.io/',
 } as const;
 
-/**
- * Runtime check for the optional logo asset. The promise resolves to the
- * URL when the file exists, or null when the text label should be used.
- * Result is memoized — one probe per session.
- */
-let logoProbe: Promise<string | null> | null = null;
+const probeCache = new Map<string, Promise<string | null>>();
 
-export function apolloLogoUrl(): Promise<string | null> {
-  if (!logoProbe) {
-    logoProbe = new Promise((resolve) => {
-      if (!APOLLO.logoSrc) return resolve(null);
-      const img = new Image();
-      img.onload = () => resolve(img.naturalWidth > 0 ? APOLLO.logoSrc : null);
-      img.onerror = () => resolve(null);
-      img.src = APOLLO.logoSrc;
-    });
-  }
-  return logoProbe;
+/** Resolve the logo for a theme ('dark' | 'light'); null → use text label. */
+export function apolloLogoUrl(theme: 'dark' | 'light' = 'dark'): Promise<string | null> {
+  const src = theme === 'light' ? APOLLO.logoSrcDark : APOLLO.logoSrc;
+  const hit = probeCache.get(src);
+  if (hit) return hit;
+  const probe = new Promise<string | null>((resolve) => {
+    if (!src) return resolve(null);
+    const img = new Image();
+    img.onload = () => resolve(img.naturalWidth > 0 ? src : null);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+  probeCache.set(src, probe);
+  return probe;
 }

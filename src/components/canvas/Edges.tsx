@@ -232,14 +232,15 @@ export function Edges({
   };
 
   return (
-    <svg
-      className="edges-svg"
-      width={graph.w}
-      height={graph.h}
-      viewBox={`0 0 ${graph.w} ${graph.h}`}
-      aria-hidden="true"
-    >
-      <defs>
+    <>
+      <svg
+        className="edges-svg"
+        width={graph.w}
+        height={graph.h}
+        viewBox={`0 0 ${graph.w} ${graph.h}`}
+        aria-hidden="true"
+      >
+        <defs>
         <marker id="m-data" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
           <path className="mk mk--data" d="M 0 1 L 7 4 L 0 7 Z" />
         </marker>
@@ -312,23 +313,28 @@ export function Edges({
           {graph.edges.find((e) => e.id === geom.id)?.label}
         </text>
       ))}
+      </svg>
 
-      {/* semantic signal packet — shape follows what it carries */}
-      <g ref={groupRef} className="packet-g" data-kind="event" data-ambient="0" opacity="0">
-        <circle className="p-halo" r={8} cx={-30} cy={-30} />
-        <circle className="p-trail p-t3" r={1.6} cx={-30} cy={-30} opacity={0.18} />
-        <circle className="p-trail p-t2" r={2.2} cx={-30} cy={-30} opacity={0.32} />
-        <circle className="p-trail p-t1" r={2.8} cx={-30} cy={-30} opacity={0.5} />
-        <rect ref={reg('rect', 11, 6)} rx={3} className="p-main p-shape p-shape-event" width={11} height={6} x={-30} y={-30} />
-        <rect ref={reg('rect', 7, 7)} rx={1.5} className="p-main p-shape p-shape-data" width={7} height={7} x={-30} y={-30} />
-        <circle ref={reg('circle', 14, 14)} className="p-ring" r={7} cx={-30} cy={-30} />
-        <circle ref={reg('circle', 8, 8)} className="p-main p-shape p-shape-ai" r={4} cx={-30} cy={-30} />
-        <rect ref={reg('rect', 10, 6)} rx={3} className="p-main p-shape p-shape-action" width={10} height={6} x={-30} y={-30} />
-        <circle ref={reg('circle', 8, 8)} className="p-main p-shape p-shape-result" r={4} cx={-30} cy={-30} />
-        <circle ref={reg('circle', 9, 9)} className="p-main p-shape p-shape-learning" r={4.5} cx={-30} cy={-30} />
-        <rect ref={labelBgRef} className="p-label-bg" rx={4} width={60} height={15} x={-30} y={-30} display="none" />
-        <text ref={labelTextRef} className="p-label-text" textAnchor="middle" x={-30} y={-30} display="none" />
-      </g>
-    </svg>
+      {/* packet layer — rendered ABOVE the node cards so a travelling packet
+          and its event label are never clipped behind a module */}
+      <svg className="packet-svg" width={graph.w} height={graph.h} viewBox={`0 0 ${graph.w} ${graph.h}`} aria-hidden="true">
+        {/* semantic signal packet — shape follows what it carries */}
+        <g ref={groupRef} className="packet-g" data-kind="event" data-ambient="0" opacity="0">
+          <circle className="p-halo" r={8} cx={-30} cy={-30} />
+          <circle className="p-trail p-t3" r={1.6} cx={-30} cy={-30} opacity={0.18} />
+          <circle className="p-trail p-t2" r={2.2} cx={-30} cy={-30} opacity={0.32} />
+          <circle className="p-trail p-t1" r={2.8} cx={-30} cy={-30} opacity={0.5} />
+          <rect ref={reg('rect', 11, 6)} rx={3} className="p-main p-shape p-shape-event" width={11} height={6} x={-30} y={-30} />
+          <rect ref={reg('rect', 7, 7)} rx={1.5} className="p-main p-shape p-shape-data" width={7} height={7} x={-30} y={-30} />
+          <circle ref={reg('circle', 14, 14)} className="p-ring" r={7} cx={-30} cy={-30} />
+          <circle ref={reg('circle', 8, 8)} className="p-main p-shape p-shape-ai" r={4} cx={-30} cy={-30} />
+          <rect ref={reg('rect', 10, 6)} rx={3} className="p-main p-shape p-shape-action" width={10} height={6} x={-30} y={-30} />
+          <circle ref={reg('circle', 8, 8)} className="p-main p-shape p-shape-result" r={4} cx={-30} cy={-30} />
+          <circle ref={reg('circle', 9, 9)} className="p-main p-shape p-shape-learning" r={4.5} cx={-30} cy={-30} />
+          <rect ref={labelBgRef} className="p-label-bg" rx={4} width={60} height={15} x={-30} y={-30} display="none" />
+          <text ref={labelTextRef} className="p-label-text" textAnchor="middle" x={-30} y={-30} display="none" />
+        </g>
+      </svg>
+    </>
   );
 }

@@ -73,6 +73,7 @@ export const EN: Record<string, string> = {
   'lg.gov': 'governance spans every layer',
   'lg.blueprint': 'conceptual blueprint · simulated data',
   'lg.cmdCenter': 'Command center',
+  'lg.powered': 'powered by Apollo.io',
   'lg.layout': 'Graph layout',
   // layouts
   'lay.columns': 'Columns',
@@ -315,6 +316,10 @@ export const EN: Record<string, string> = {
   'about.apolloTitle': 'Powered by Apollo.io',
   'about.apolloP': 'Sales intelligence, enrichment, buying intent, website visitors, sequences and CRM sync are native Apollo capabilities; orchestration, playbooks and the AI decision layer are the custom system built around them.',
   'about.disclaimer': 'Independent conceptual demonstration — not affiliated with or endorsed by Apollo.io. All data simulated.',
+  // compact vertical flow (mobile)
+  'vflow.intro': 'The GTM engine, top to bottom: signals become account intelligence, decisions become actions, outcomes become learnings — and the loop closes. Tap any stage for its internals, or run a simulation from the header.',
+  'vflow.powered': 'Sales intelligence, enrichment, buying intent, website visitors, sequences & CRM sync — the platform layer of this architecture.',
+  'vflow.gov': 'Governance — under every layer',
 };
 
 export const ES: Record<string, string> = {
@@ -378,6 +383,7 @@ export const ES: Record<string, string> = {
   'lg.gov': 'gobernanza en todas las capas',
   'lg.blueprint': 'blueprint conceptual · datos simulados',
   'lg.cmdCenter': 'Centro de mando',
+  'lg.powered': 'impulsado por Apollo.io',
   'lg.layout': 'Diseño del grafo',
   'lay.columns': 'Columnas',
   'lay.orbit': 'Órbita',
@@ -607,6 +613,10 @@ export const ES: Record<string, string> = {
   'about.apolloTitle': 'Impulsado por Apollo.io',
   'about.apolloP': 'La inteligencia de ventas, el enriquecimiento, el buying intent, los website visitors, las secuencias y la sincronización CRM son capacidades nativas de Apollo; la orquestación, los playbooks y la capa de decisión de IA son el sistema custom construido alrededor.',
   'about.disclaimer': 'Demostración conceptual independiente — sin afiliación ni respaldo de Apollo.io. Todos los datos son simulados.',
+  // flujo vertical compacto (móvil)
+  'vflow.intro': 'El motor GTM, de arriba a abajo: las señales se vuelven inteligencia de cuentas, las decisiones se vuelven acciones, los resultados se vuelven aprendizajes — y el circuito se cierra. Toca cualquier etapa para ver sus internos, o corre una simulación desde el header.',
+  'vflow.powered': 'Inteligencia de ventas, enriquecimiento, buying intent, website visitors, secuencias y sincronización CRM — la capa de plataforma de esta arquitectura.',
+  'vflow.gov': 'Gobernanza — bajo cada capa',
 };
 
 const DICTS: Record<Lang, Record<string, string>> = { en: EN, es: ES };

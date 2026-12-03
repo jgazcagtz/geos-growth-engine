@@ -17,6 +17,7 @@ import {
 import { FLOW_ORDER } from '../../data/layouts';
 import { DETAILS } from '../../data/details';
 import { LANES } from '../../data/lifecycles';
+import { ApolloBadge } from '../brand/ApolloBadge';
 import { useEngine } from '../../state/EngineContext';
 
 const NODE_ICONS: Record<string, LucideIcon> = {
@@ -32,7 +33,7 @@ const NODE_ICONS: Record<string, LucideIcon> = {
 };
 
 export function VerticalFlow() {
-  const { select, runScenario, sim, motionAllowed } = useEngine();
+  const { select, runScenario, sim, motionAllowed, t } = useEngine();
 
   useEffect(() => {
     if (sim.status !== 'running' || !sim.activeNode) return;
@@ -42,10 +43,11 @@ export function VerticalFlow() {
 
   return (
     <div className="vflow">
-      <p className="vflow-intro">
-        The Growth Engine, top to bottom: signals become account intelligence, decisions become actions, outcomes
-        become learnings — and the loop closes. Tap any stage for its internals, or run a simulation from the header.
-      </p>
+      <p className="vflow-intro">{t('vflow.intro')}</p>
+      <div className="vflow-powered">
+        <ApolloBadge variant="chip" />
+        <span>{t('vflow.powered')}</span>
+      </div>
 
       {FLOW_ORDER.map((id, i: number) => {
         const Icon = NODE_ICONS[id];
@@ -110,7 +112,7 @@ export function VerticalFlow() {
           </span>
         </div>
         <button type="button" className="vflow-gov" onClick={() => select('governance')}>
-          <strong style={{ fontSize: 13.5 }}>Governance — under every layer</strong>
+          <strong style={{ fontSize: 13.5 }}>{t('vflow.gov')}</strong>
           <div className="gov-chip-cloud">
             {[
               'RBAC',

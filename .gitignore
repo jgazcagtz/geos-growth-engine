@@ -10,3 +10,4 @@ export/node_modules
 
 # generated media (regenerate via export/ — see export/README.md)
 exports/tmp
+.vercel

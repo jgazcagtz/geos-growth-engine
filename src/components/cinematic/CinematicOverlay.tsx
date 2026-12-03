@@ -5,6 +5,7 @@ import {
   seekCinema, seekChapter, setSpeed, getSpeed, useCinema,
 } from '../../state/cinema';
 import { CHAPTERS, LOOP_CHAPTERS, LOOP_DURATION } from '../../data/cinematic';
+import { ApolloBadge } from '../brand/ApolloBadge';
 import { useEngine } from '../../state/EngineContext';
 
 const SPEEDS: (0.5 | 1 | 1.5)[] = [0.5, 1, 1.5];
@@ -47,7 +48,7 @@ export function CinematicOverlay() {
 
   return (
     <div className="cine-ui" aria-label={t('cine.label')}>
-      {/* top bar — identity + exit */}
+      {/* top bar — identity + platform + exit */}
       <div className="cine-top">
         <span className="cine-brand">
           <span className="cine-brand-mark" aria-hidden>
@@ -57,6 +58,8 @@ export function CinematicOverlay() {
             </svg>
           </span>
           {t('brand.headlineShort')}
+          <span className="cine-brand-sep" aria-hidden />
+          <ApolloBadge variant="chip" />
         </span>
         <div className="cine-top-actions">
           <button

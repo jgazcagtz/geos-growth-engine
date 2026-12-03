@@ -1,6 +1,7 @@
 import { Gauge, Lock } from 'lucide-react';
 import { ArchitectureCanvas } from '../canvas/ArchitectureCanvas';
 import { SimulationBar } from '../SimulationBar';
+import { ApolloBadge } from '../brand/ApolloBadge';
 import { useEngine } from '../../state/EngineContext';
 import { LAYOUTS } from '../../data/layouts';
 import type { ViewStage } from '../../types';
@@ -70,6 +71,9 @@ export function SystemView() {
         <button type="button" className="btn btn-xs legend-cmd" onClick={openHome} title={t('lg.cmdCenter')}>
           <Gauge size={11} aria-hidden /> {t('lg.cmdCenter')}
         </button>
+        <span className="legend-key legend-powered">
+          <ApolloBadge variant="mini" /> {t('lg.powered')}
+        </span>
         <span className="spacer">{t('lg.blueprint')}</span>
       </div>
       <ArchitectureCanvas />
