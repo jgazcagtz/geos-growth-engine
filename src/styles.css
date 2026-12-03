@@ -5134,3 +5134,9 @@ html[data-cine-export] .cine-ui {
 html[data-cine-export] .node {
   animation: none;
 }
+/* deterministic capture: film lighting snaps (no cross-frame transition smear) */
+html[data-cine-export] .stage.cine-live .node,
+html[data-cine-export] .stage.cine-live .gov-bar,
+html[data-cine-export] .stage.cine-live .edge {
+  transition: none !important;
+}

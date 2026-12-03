@@ -1,27 +1,26 @@
 /**
- * GTM Engine — cinematic media export.
+ * GTM Engine — cinematic media export (frame-stepped, deterministic).
  *
- * Records the deterministic 50-second walkthrough (and the 14-second loop)
- * straight from the production build, then composes deliverables with ffmpeg:
+ * Instead of screen-recording the film (bounded by Playwright's ~1.2 Mbps
+ * VP8 capture, which blurs text), the exporter drives the timeline frame by
+ * frame: seek to exact t → the app renders that frame in full fidelity →
+ * screenshot → encode with libx264. Output is bitrate-unbounded, exactly
+ * 50.000s, and reproducible run to run.
  *
  *   exports/gtm-engine-1080x1350.mp4   4:5   LinkedIn feed
  *   exports/gtm-engine-1920x1080.mp4   16:9  presentation
- *   exports/gtm-engine-loop.gif        seamless 14s loop
+ *   exports/gtm-engine-loop.gif        seamless 14s loop (1080px HQ)
  *   exports/preview-1080x1350.png      high-res static preview (2× DPR)
  *   public/og-cover.png                Open Graph thumbnail 1200×630
  *
  * Usage (from the repo root):
  *   npm run build                 # production bundle first
  *   cd export && npm install
- *   npm run export                # serves dist/, records, composes
- *
- * The recorder drives the app through ?cinematic=export — the app-side
- * export mode hides chrome and animations and exposes
- * window.__GEOS_CINEMATIC {ready, done} as recording fenceposts.
+ *   npm run export                # serves dist/, captures, composes
  */
 
 import { spawn } from 'node:child_process';
-import { mkdir, copyFile, access } from 'node:fs/promises';
+import { mkdir, copyFile, writeFile, rm, access } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
@@ -36,8 +35,12 @@ const PUBLIC = path.join(ROOT, 'public');
 const PORT = 4173;
 const BASE = `http://127.0.0.1:${PORT}`;
 
-const FILM_MS = 52_000; // 50s film + tail
-const LOOP_MS = 17_500; // 14.7s loop (with end hold) + tail
+const FILM_SEC = 50;
+const FILM_FPS = 30;
+const LOOP_SEC = 14.7; // includes 0.7s holds at both ends
+const LOOP_GIF_FPS = 14;
+const LOOP_GIF_START_SEC = 0.7; // cut exactly at the end of the opening hold
+const LOOP_GIF_SEC = 14;
 
 const ffmpegPath = require('ffmpeg-static');
 const { chromium } = require('playwright-core');
@@ -73,7 +76,6 @@ function serveDist() {
     child.stdout.on('data', onData);
     child.stderr.on('data', onData);
     child.on('error', reject);
-    // resolve anyway after a grace period; the fetch probe below is the real gate
     setTimeout(() => (ready ? null : resolve(child)), 4000);
   });
 }
@@ -103,7 +105,6 @@ async function launchBrowser() {
       /* channel missing — try the next */
     }
   }
-  // last resort: bundled chromium (requires `npx playwright install chromium`)
   return chromium.launch({ headless: true });
 }
 
@@ -115,42 +116,39 @@ const INIT_STATE = `
   window.localStorage.setItem('cge-layout', 'columns');
 `;
 
-async function recordFilm(browser, { url, viewport, file, waitMs, dpr = 1, loopSequence = false }) {
-  const ctxStart = Date.now();
-  const context = await browser.newContext({
-    viewport,
-    deviceScaleFactor: dpr,
-    recordVideo: { dir: TMP, size: viewport },
-  });
+async function openExportPage(browser, { url, viewport, dpr = 1 }) {
+  const context = await browser.newContext({ viewport, deviceScaleFactor: dpr });
   await context.addInitScript(INIT_STATE);
   const page = await context.newPage();
-  const video = page.video();
   await page.goto(url, { waitUntil: 'networkidle' });
   await page.waitForFunction(() => window.__GEOS_CINEMATIC?.ready === true, null, { timeout: 15_000 });
+  return { context, page };
+}
 
-  let trimSec = 0;
-  if (loopSequence) {
-    /* freeze the loop at t=0 for ~1.6s inside the capture, then restart.
-       The GIF cut lands inside the frozen span, so the seam is guaranteed. */
-    const readyElapsed = (Date.now() - ctxStart) / 1000;
-    await page.evaluate(() => window.__GEOS_CINEMATIC.seek?.(0));
-    await page.waitForTimeout(1600);
-    await page.evaluate(() => window.__GEOS_CINEMATIC.play?.());
-    trimSec = readyElapsed + 0.8; // middle of the frozen t=0 span
+/* ------------------------------ frame-stepped capture ------------------------------ */
+
+async function captureFrames(browser, { url, viewport, name, fps, durationSec }) {
+  const { context, page } = await openExportPage(browser, { url, viewport });
+  const framesDir = path.join(TMP, `frames-${name}`);
+  await mkdir(framesDir, { recursive: true });
+  const total = Math.round(durationSec * fps);
+
+  const started = Date.now();
+  for (let i = 0; i < total; i++) {
+    const t = Math.round((i * 1_000_000) / fps) / 1000; // exact, no drift
+    await page.evaluate((ms) => window.__GEOS_CINEMATIC?.seek?.(ms), t);
+    await page.waitForTimeout(35); // let React commit + paint
+    const shot = await page.screenshot({ type: 'jpeg', quality: 95 });
+    await writeFile(path.join(framesDir, `frame_${String(i).padStart(5, '0')}.jpg`), shot);
+    if (i % 150 === 0 || i === total - 1) {
+      const elapsed = (Date.now() - started) / 1000;
+      const eta = Math.round((elapsed / (i + 1)) * (total - i - 1));
+      log(`  ${name} ${i + 1}/${total} frames — ETA ${eta}s`);
+    }
   }
-
-  await page.waitForTimeout(waitMs);
   await page.close();
-  // the file is only finalized when the context closes
   await context.close();
-  const videoPath = await video?.path();
-  if (videoPath && (await exists(videoPath))) {
-    const dest = path.join(TMP, file);
-    await copyFile(videoPath, dest);
-    log('recorded →', path.basename(dest));
-    return { dest, trimSec };
-  }
-  throw new Error(`no video artifact for ${file}`);
+  return { framesDir, count: total, fps };
 }
 
 /* ------------------------------ ffmpeg ------------------------------ */
@@ -164,56 +162,39 @@ function run(cmd, args) {
   });
 }
 
-async function toMp4(src, dest) {
+async function encodeMp4FromFrames(framesDir, fps, dest) {
   await run(ffmpegPath, [
-    '-y', '-i', src,
-    '-c:v', 'libx264', '-preset', 'medium', '-crf', '19',
+    '-y', '-framerate', String(fps),
+    '-i', path.join(framesDir, 'frame_%05d.jpg'),
+    '-c:v', 'libx264', '-preset', 'slow', '-crf', '16',
     '-pix_fmt', 'yuv420p', '-movflags', '+faststart',
     '-an', dest,
   ]);
   log('mp4 →', path.basename(dest));
 }
 
-async function toGif(src, dest, trimSec = 1.1) {
-  const palette = path.join(TMP, 'palette.png');
-  // trim starts inside the frozen t=0 span (see loopSequence in recordFilm),
-  // so the GIF opens and closes on identical full-reveal frames.
-  // HQ: 720px / 14fps / 96 colors / sierra dithering — legible node text,
-  // no bayer crosshatch (~25MB). A lighter fallback is written alongside.
+async function encodeGifFromFrames(framesDir, fps, startIndex, count, dest) {
+  const palette = path.join(TMP, `pal-${path.basename(dest)}.png`);
+  const input = ['-framerate', String(fps), '-start_number', String(startIndex), '-i', path.join(framesDir, 'frame_%05d.jpg')];
   await run(ffmpegPath, [
-    '-y', '-ss', String(trimSec), '-i', src, '-t', '14',
-    '-vf', 'fps=14,scale=720:-2:flags=lanczos,palettegen=max_colors=96',
+    '-y', ...input, '-frames:v', String(count),
+    '-vf', `fps=${fps},palettegen=max_colors=96`,
     palette,
   ]);
   await run(ffmpegPath, [
-    '-y', '-ss', String(trimSec), '-i', src, '-t', '14', '-i', palette,
-    '-lavfi', 'fps=14,scale=720:-2:flags=lanczos [x]; [x][1:v] paletteuse=dither=sierra2_4a',
+    '-y', ...input, '-i', palette,
+    '-frames:v', String(count),
+    '-lavfi', `fps=${fps} [x]; [x][1:v] paletteuse=dither=sierra2_4a`,
     '-loop', '0', dest,
   ]);
-  const sm = dest.replace('.gif', '-sm.gif');
-  await run(ffmpegPath, [
-    '-y', '-ss', String(trimSec), '-i', src, '-t', '14',
-    '-vf', 'fps=12,scale=640:-2:flags=lanczos,palettegen=max_colors=64',
-    palette.replace('.png', 'B.png'),
-  ]);
-  await run(ffmpegPath, [
-    '-y', '-ss', String(trimSec), '-i', src, '-t', '14', '-i', palette.replace('.png', 'B.png'),
-    '-lavfi', 'fps=12,scale=640:-2:flags=lanczos [x]; [x][1:v] paletteuse=dither=sierra2_4a',
-    '-loop', '0', sm,
-  ]);
-  log(`gif → ${path.basename(dest)} + ${path.basename(sm)} (trim @ ${trimSec.toFixed(2)}s)`);
+  log('gif →', path.basename(dest));
 }
 
 /* ------------------------------ stills ------------------------------ */
 
-async function shoot(browser, { viewport, dpr, seekMs, dest, loop = false }) {
-  const context = await browser.newContext({ viewport, deviceScaleFactor: dpr });
-  await context.addInitScript(INIT_STATE);
-  const page = await context.newPage();
-  const params = loop ? 'cinematic=export&mode=loop' : 'cinematic=export';
-  await page.goto(`${BASE}/?${params}`, { waitUntil: 'networkidle' });
-  await page.waitForFunction(() => window.__GEOS_CINEMATIC?.ready === true, null, { timeout: 15_000 });
-  // deterministic seek to the finale reveal, then let the camera settle
+async function shoot(browser, { url, viewport, dpr, seekMs, dest }) {
+  const { context, page } = await openExportPage(browser, { url, viewport, dpr });
+  // deterministic seek to the requested beat, then let the frame settle
   await page.evaluate((ms) => window.__GEOS_CINEMATIC.seek?.(ms), seekMs);
   await page.waitForTimeout(2600);
   await page.screenshot({ path: dest });
@@ -238,55 +219,63 @@ async function main() {
   await waitUntilUp();
 
   const browser = await launchBrowser();
-  const skipRecord = process.env.SKIP_RECORD === '1' && (await exists(path.join(TMP, 'loop.webm')));
-  const skipFilms = process.env.SKIP_FILMS === '1' && (await exists(path.join(TMP, 'feed.webm'))) && (await exists(path.join(TMP, 'wide.webm')));
+  const skipCapture =
+    process.env.SKIP_CAPTURE === '1' &&
+    (await exists(path.join(TMP, 'frames-feed', 'frame_00000.jpg'))) &&
+    (await exists(path.join(TMP, 'frames-wide', 'frame_00000.jpg'))) &&
+    (await exists(path.join(TMP, 'frames-loop', 'frame_00000.jpg')));
   try {
-    /* 1 — films (reusable via SKIP_RECORD=1 / SKIP_FILMS=1 when exports/tmp is intact) */
-    let feed = path.join(TMP, 'feed.webm');
-    let wide = path.join(TMP, 'wide.webm');
-    let loop = path.join(TMP, 'loop.webm');
-    let loopTrim = 1.1;
-    if (!skipRecord && !skipFilms) {
-      feed = (await recordFilm(browser, {
+    /* 1 — frame-stepped captures (SKIP_CAPTURE=1 reuses intact frame dirs) */
+    let feed, wide, loop;
+    if (skipCapture) {
+      log('SKIP_CAPTURE=1 — reusing existing frame dirs in exports/tmp');
+      feed = { framesDir: path.join(TMP, 'frames-feed'), count: Math.round(FILM_SEC * FILM_FPS), fps: FILM_FPS };
+      wide = { framesDir: path.join(TMP, 'frames-wide'), count: Math.round(FILM_SEC * FILM_FPS), fps: FILM_FPS };
+      loop = { framesDir: path.join(TMP, 'frames-loop'), count: Math.round(LOOP_SEC * LOOP_GIF_FPS), fps: LOOP_GIF_FPS };
+    } else {
+      feed = await captureFrames(browser, {
         url: `${BASE}/?cinematic=export`,
         viewport: { width: 1080, height: 1350 },
-        file: 'feed.webm',
-        waitMs: FILM_MS,
-      })).dest;
-      wide = (await recordFilm(browser, {
+        name: 'feed',
+        fps: FILM_FPS,
+        durationSec: FILM_SEC,
+      });
+      wide = await captureFrames(browser, {
         url: `${BASE}/?cinematic=export`,
         viewport: { width: 1920, height: 1080 },
-        file: 'wide.webm',
-        waitMs: FILM_MS,
-      })).dest;
-    } else if (skipFilms) {
-      log('SKIP_FILMS=1 — reusing feed/wide captures');
-    } else {
-      log('SKIP_RECORD=1 — reusing existing captures in exports/tmp');
-    }
-    if (!skipRecord) {
-      const loopRun = await recordFilm(browser, {
+        name: 'wide',
+        fps: FILM_FPS,
+        durationSec: FILM_SEC,
+      });
+      loop = await captureFrames(browser, {
         url: `${BASE}/?cinematic=export&mode=loop`,
         viewport: { width: 1080, height: 1350 },
-        file: 'loop.webm',
-        waitMs: LOOP_MS,
-        loopSequence: true,
+        name: 'loop',
+        fps: LOOP_GIF_FPS,
+        durationSec: LOOP_SEC,
       });
-      loop = loopRun.dest;
-      loopTrim = loopRun.trimSec;
     }
 
     /* 2 — compose */
-    await toMp4(feed, path.join(OUT, 'gtm-engine-1080x1350.mp4'));
-    await toMp4(wide, path.join(OUT, 'gtm-engine-1920x1080.mp4'));
-    await toGif(loop, path.join(OUT, 'gtm-engine-loop.gif'), loopTrim);
+    await encodeMp4FromFrames(feed.framesDir, FILM_FPS, path.join(OUT, 'gtm-engine-1080x1350.mp4'));
+    await encodeMp4FromFrames(wide.framesDir, FILM_FPS, path.join(OUT, 'gtm-engine-1920x1080.mp4'));
+    const gifStart = Math.round(LOOP_GIF_START_SEC * LOOP_GIF_FPS);
+    const gifCount = Math.round(LOOP_GIF_SEC * LOOP_GIF_FPS);
+    await encodeGifFromFrames(loop.framesDir, LOOP_GIF_FPS, gifStart, gifCount, path.join(OUT, 'gtm-engine-loop.gif'));
+
+    /* frame dirs served their purpose — keep tmp lean */
+    await rm(feed.framesDir, { recursive: true, force: true });
+    await rm(wide.framesDir, { recursive: true, force: true });
+    await rm(loop.framesDir, { recursive: true, force: true });
 
     /* 3 — stills */
     await shoot(browser, {
+      url: `${BASE}/?cinematic=export`,
       viewport: { width: 1080, height: 1350 }, dpr: 2, seekMs: 46_000,
       dest: path.join(OUT, 'preview-1080x1350@2x.png'),
     });
     await shoot(browser, {
+      url: `${BASE}/?cinematic=export`,
       viewport: { width: 1200, height: 630 }, dpr: 1, seekMs: 46_000,
       dest: path.join(PUBLIC, 'og-cover.png'),
     });

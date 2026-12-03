@@ -61,18 +61,44 @@ export const cinema = {
 };
 
 /* ------------------------------ cue bus ------------------------------ */
-/* Edges registers a packet-firing callback; the driver schedules beats. */
+/* Edges registers a packet-firing callback; the driver schedules beats.
+   In export mode the driver instead reports in-flight cues each frame so a
+   static renderer can place packets deterministically (seek-safe). */
+
+export const CUE_FLIGHT_MS = 1150;
 
 interface CueRequest {
   edge: EdgeId;
   label?: string;
 }
+export interface CueFrame {
+  edge: EdgeId;
+  label?: string;
+  /** 0..1 position along the edge */
+  progress: number;
+}
 let cueEmitter: ((c: CueRequest) => void) | null = null;
+let cueRenderer: ((items: CueFrame[]) => void) | null = null;
 export function registerCueEmitter(fn: ((c: CueRequest) => void) | null) {
   cueEmitter = fn;
 }
+export function registerCueRenderer(fn: ((items: CueFrame[]) => void) | null) {
+  cueRenderer = fn;
+}
 function fireCue(edge: EdgeId, label?: string) {
   cueEmitter?.({ edge, label });
+}
+function emitCueFrames(t: number) {
+  if (!state.exportMode || !cueRenderer) return;
+  const items: CueFrame[] = [];
+  for (const ch of chapters()) {
+    for (const cue of ch.cues) {
+      if (t >= cue.at && t < Math.min(cue.at + CUE_FLIGHT_MS, ch.end)) {
+        items.push({ edge: cue.edge, label: cue.label, progress: (t - cue.at) / CUE_FLIGHT_MS });
+      }
+    }
+  }
+  cueRenderer(items);
 }
 
 /* ------------------------------ engine refs ------------------------------ */
@@ -185,6 +211,8 @@ function applyFrame(t: number, instant: boolean) {
       patch({ chapter: chapters().indexOf(ch) });
     }
   }
+  /* export mode draws packets deterministically from the timeline */
+  emitCueFrames(t);
 }
 
 function tick(now: number) {
@@ -192,10 +220,12 @@ function tick(now: number) {
   /* derive t from the wall clock — correct even when rAF is throttled */
   const t = playStartT + (now - playStartReal) * speed;
 
-  /* fire every cue in (lastT, t] deterministically */
+  /* fire every cue in (lastT, t] deterministically — live playback only;
+     export mode derives packet positions from the clock instead */
   const chs = chapters();
   for (const ch of chs) {
     for (const cue of ch.cues) {
+      if (state.exportMode) break;
       if (!fired.has(cue.at) && cue.at > lastT && cue.at <= t && cue.at < ch.end) {
         fired.add(cue.at);
         fireCue(cue.edge, cue.label);
@@ -284,6 +314,7 @@ export function closeCinema() {
     host.querySelectorAll<HTMLElement>(NODE_SELECTOR).forEach((el) => el.removeAttribute('data-cine'));
     host.querySelectorAll<SVGPathElement>('.edge').forEach((el) => el.removeAttribute('data-cine'));
   }
+  cueRenderer?.([]);
   const engine = (window as unknown as { __GEOS_ENGINE?: { setLayout: (l: string) => void; setStage: (s: string) => void } }).__GEOS_ENGINE;
   if (engine) {
     engine.setLayout(savedLayout);

@@ -49,7 +49,7 @@ Reproducible local renders via Playwright + ffmpeg — see [`export/README.md`](
 npm run build && cd export && npm install && npm run export
 ```
 
-Produces `exports/gtm-engine-1080x1350.mp4` (4:5 feed), `exports/gtm-engine-1920x1080.mp4` (16:9), `exports/gtm-engine-loop.gif` (14s seamless, HQ — `-sm.gif` light variant), `exports/preview-1080x1350@2x.png` and `public/og-cover.png`.
+Produces `exports/gtm-engine-1080x1350.mp4` (4:5 feed), `exports/gtm-engine-1920x1080.mp4` (16:9), `exports/gtm-engine-loop.gif` (14s seamless, full-resolution), `exports/preview-1080x1350@2x.png` and `public/og-cover.png`.
 
 ## What to try (5-minute tour)
 

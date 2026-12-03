@@ -3,7 +3,7 @@ import type { EdgeId, EdgeKind, NodeId, PacketKind } from '../../types';
 import { EDGE_STAGE, topoDistance, isSubdued } from '../../data/architecture';
 import { EDGE_FLOW } from '../../data/workflows';
 import { useEngine } from '../../state/EngineContext';
-import { registerCueEmitter } from '../../state/cinema';
+import { registerCueEmitter, registerCueRenderer, CUE_FLIGHT_MS } from '../../state/cinema';
 
 interface EdgesProps {
   /** current simulation edge (or null) */
@@ -110,6 +110,9 @@ export function Edges({
     const g = graphRef.current;
     const path = pathRefs.current.get(edgeId);
     const group = groupRef.current;
+    /* export mode renders packets deterministically via the cue renderer —
+       an animated packet here would fight the per-frame placement */
+    if (document.documentElement.dataset.cineExport === '1') return;
     if (!path || !group || busyRef.current) return;
     busyRef.current = true;
     /* the connector itself reacts while its event is in flight */
@@ -192,9 +195,38 @@ export function Edges({
   /* cinematic cue bus — the film fires labelled packets along beats */
   useEffect(() => {
     registerCueEmitter((c) => {
-      runPacket(c.edge, 1150, { label: c.label });
+      runPacket(c.edge, CUE_FLIGHT_MS, { label: c.label });
     });
     return () => registerCueEmitter(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  /* export-mode static renderer — places the packet at an exact position
+     along its edge (pure function of the timeline) for frame-stepped capture */
+  useEffect(() => {
+    registerCueRenderer((items) => {
+      const group = groupRef.current;
+      if (!group) return;
+      const item = items.length ? items[items.length - 1] : null;
+      const path = item ? pathRefs.current.get(item.edge) : null;
+      if (!item || !path) {
+        group.setAttribute('opacity', '0');
+        return;
+      }
+      const g = graphRef.current;
+      const len = path.getTotalLength();
+      const p = Math.min(Math.max(item.progress, 0), 1);
+      const pt = path.getPointAtLength(p * len);
+      const spec = g.edges.find((e) => e.id === item.edge);
+      group.setAttribute('data-kind', spec?.flow ?? 'event');
+      group.setAttribute('data-ambient', '0');
+      group.setAttribute('data-low', '0');
+      setLabel(item.label ?? null);
+      shapes.current.forEach((s) => place(s.el, pt.x, pt.y));
+      moveLabel(pt.x, pt.y);
+      group.setAttribute('opacity', '1');
+    });
+    return () => registerCueRenderer(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
