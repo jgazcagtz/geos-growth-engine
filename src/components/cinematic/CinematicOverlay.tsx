@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pause, Play, RotateCcw, X, Maximize2, Minimize2 } from 'lucide-react';
 import {
   cinema, closeCinema, pauseCinema, toggleCinema, restartCinema,
@@ -26,6 +26,28 @@ export function CinematicOverlay() {
   const chapters = cine.mode === 'loop' ? LOOP_CHAPTERS : CHAPTERS;
   const duration = cine.mode === 'loop' ? LOOP_DURATION : 50_000;
   const ch = chapters[Math.max(cine.chapter, 0)];
+
+  /* controls fade away after ~2.6s of no pointer/keyboard activity while
+     playing — the canvas stays unobstructed, any movement brings them back */
+  const [controlsVisible, setControlsVisible] = useState(true);
+  const idleTimer = useRef<number | null>(null);
+  useEffect(() => {
+    if (!cine.active) return;
+    const wake = () => {
+      setControlsVisible(true);
+      if (idleTimer.current) window.clearTimeout(idleTimer.current);
+      idleTimer.current = window.setTimeout(() => setControlsVisible(false), 2600);
+    };
+    wake();
+    const events: (keyof DocumentEventMap)[] = ['mousemove', 'pointerdown', 'touchstart', 'keydown'];
+    events.forEach((e) => document.addEventListener(e, wake));
+    return () => {
+      events.forEach((e) => document.removeEventListener(e, wake));
+      if (idleTimer.current) window.clearTimeout(idleTimer.current);
+    };
+  }, [cine.active]);
+
+  const hideControls = cine.playing && !controlsVisible;
 
   useEffect(() => {
     if (!cine.active) return;
@@ -89,7 +111,7 @@ export function CinematicOverlay() {
         </div>
 
         {/* controls */}
-        <div className="cine-controls">
+        <div className={`cine-controls${hideControls ? ' cine-controls--hidden' : ''}`}>
           <div className="cine-progress" role="slider" aria-label={t('cine.progress')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)}
             tabIndex={0}
             onClick={(e) => {

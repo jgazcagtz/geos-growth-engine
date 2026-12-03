@@ -2040,7 +2040,27 @@ details.fold[open] summary {
   color: var(--text);
 }
 
-/* ------------------------------ detail panel ------------------------------ */
+/* ------------------------------ human node strip ------------------------------ */
+
+/* slim provenance strip between node head and review card — never competes
+   with the approval buttons for space */
+.node-strip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 9px;
+  color: var(--text-3);
+  padding: 2px 0 7px;
+  border-bottom: 1px solid var(--border-soft);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.node-strip svg {
+  color: var(--accent-strong);
+  flex: none;
+}
+
+/* ------------------------------ details panel ------------------------------ */
 
 /* The drawer is an overlay at every width: closing it actually closes it,
    and the canvas reclaims the full viewport. It anchors to .main (position:
@@ -4959,6 +4979,12 @@ html[data-cine-export] {
   border-radius: 13px;
   padding: 12px 14px 11px;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+  transition: opacity 0.45s ease, transform 0.45s ease;
+}
+.cine-controls--hidden {
+  opacity: 0;
+  transform: translateY(12px);
+  pointer-events: none;
 }
 
 .cine-progress {

@@ -124,6 +124,12 @@ export function HumanNode() {
         </div>
         <span className="node-tag node-tag--accent">gated</span>
       </div>
+      <div className="node-strip">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" aria-hidden>
+          <path d="M17 2l4 4-4 4M3 11V9a4 4 0 014-4h14M7 22l-4-4 4-4m14 3v2a4 4 0 01-4 4H3" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+        CRM synced via Apollo · Salesforce
+      </div>
       <div className="node-body">
         <div className="review-mini">
           <div className="review-mini-top">
@@ -170,7 +176,6 @@ export function HumanNode() {
           )}
         </div>
       </div>
-      <div className="node-foot">CRM synced via Apollo · Salesforce</div>
     </>
   );
 }
