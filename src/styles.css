@@ -603,6 +603,30 @@ ul {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  min-width: 0;
+  flex: 0 1 auto;
+}
+
+/* single-row legend at common laptop widths: let the hint absorb pressure and
+   retire the decorative keys + blueprint note before anything wraps */
+@media (max-width: 1520px) {
+  .legend-bar {
+    gap: 12px;
+    padding: 7px 14px;
+  }
+  .legend-bar .spacer {
+    display: none;
+  }
+}
+@media (max-width: 1400px) {
+  .legend-key--opt {
+    display: none;
+  }
+}
+@media (max-width: 1240px) {
+  .legend-hint {
+    max-width: 220px;
+  }
 }
 
 /* build progression: not-yet-built elements recede but carry an explicit label */
@@ -1747,21 +1771,22 @@ details.fold[open] summary {
 .chan-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 5px;
+  gap: 4px;
 }
 
 .chan-chip {
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: 5px;
-  font-size: 9.5px;
+  justify-content: center;
+  font-size: 8.75px;
   font-weight: 540;
+  letter-spacing: -0.005em;
   color: var(--text-2);
   background: var(--bg-inset);
   border: 1px solid var(--border-soft);
   border-radius: 7px;
-  padding: 4px 7px;
+  padding: 4px 4px;
   transition: border-color 0.14s ease, color 0.14s ease;
   max-width: 100%;
   overflow: hidden;

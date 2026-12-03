@@ -75,9 +75,7 @@ export function VerticalFlow() {
                 }
               }}
             >
-              <strong>
-                {detail.id === 'orchestrator' ? 'AI Growth Orchestrator' : titleFor(id)}
-              </strong>
+              <strong>{t(`vf.t.${id}`)}</strong>
               <span>{detail.tagline}</span>
 
               {id === 'lifecycle' ? (
@@ -135,18 +133,4 @@ export function VerticalFlow() {
       </div>
     </div>
   );
-}
-
-function titleFor(id: string): string {
-  const titles: Record<string, string> = {
-    'signals-1p': 'First-party signals',
-    'signals-ext': 'External signals',
-    'account-graph': 'Account Graph',
-    lifecycle: 'Growth lifecycle — four lanes',
-    channels: 'Channel orchestration',
-    human: 'Human-in-the-loop',
-    outcomes: 'Pipeline · adoption · revenue',
-    experiments: 'Experimentation & measurement',
-  };
-  return titles[id] ?? id;
 }

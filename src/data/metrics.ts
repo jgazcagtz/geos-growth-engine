@@ -11,11 +11,11 @@ export const METRICS: Metric[] = [
   },
   {
     key: 'pipeline',
-    label: 'Pipeline generated',
+    label: 'Pipeline influenced',
     value: 4700000,
     format: 'usdCompact',
     contributors: ['orchestrator', 'lifecycle', 'human', 'outcomes', 'channels'],
-    note: 'Open opportunity value sourced or influenced by AI-driven next best actions.',
+    note: 'Total open opportunity value the engine sourced or touched (multi-touch). The holdout-isolated engine-generated share — $1.84M QTD — is in Impact.',
   },
   {
     key: 'activationRate',

@@ -81,9 +81,9 @@ export function CinematicOverlay() {
         </div>
       </div>
 
-      {/* caption stage — bottom center */}
+      {/* caption stage — bottom center (announced politely for screen readers) */}
       <div className="cine-caption-zone">
-        <div className="cine-caption" key={ch.id + String(lang)}>
+        <div className="cine-caption" role="status" aria-live="polite" key={ch.id + String(lang)}>
           <span className="cine-kicker">{t(ch.kickerKey)}</span>
           <span className="cine-line">{t(ch.captionKey)}</span>
         </div>

@@ -62,10 +62,10 @@ export function SystemView() {
         <span className="legend-key">
           <span className="lg-dot" aria-hidden /> {t('lg.packets')}
         </span>
-        <span className="legend-key">
+        <span className="legend-key legend-key--opt">
           <span className="lg-loop" aria-hidden /> {t('lg.loop')}
         </span>
-        <span className="legend-key">
+        <span className="legend-key legend-key--opt">
           <Lock size={11} className="lg-lock" aria-hidden /> {t('lg.gov')}
         </span>
         <button type="button" className="btn btn-xs legend-cmd" onClick={openHome} title={t('lg.cmdCenter')}>

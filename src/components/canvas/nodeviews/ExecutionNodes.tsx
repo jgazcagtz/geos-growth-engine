@@ -74,8 +74,7 @@ export function LifecycleNode() {
 /* ------------------------------ channels ------------------------------ */
 
 export function ChannelsNode() {
-  const { sim, t } = useEngine();
-  const currentChannel =
+  const { sim, t } = useEngine();  const currentChannel =
     sim.status === 'running' && sim.scenarioId
       ? SCENARIO_MAP[sim.scenarioId]?.steps[sim.stepIndex]?.channel
       : undefined;
@@ -101,7 +100,7 @@ export function ChannelsNode() {
             </span>
           ))}
         </div>
-        <div className="chan-note">selected per action by context, preferences & learned results · <span className="chan-note-apollo">email + tasks run in Apollo Sequences</span></div>
+        <div className="chan-note">{t('chan.note')} · <span className="chan-note-apollo">{t('chan.note.apollo')}</span></div>
       </div>
     </>
   );

@@ -3,29 +3,11 @@ import { Compass } from 'lucide-react';
 import { ApolloBadge } from '../../brand/ApolloBadge';
 import { useEngine } from '../../../state/EngineContext';
 
-const QUESTIONS: { k: string; head: string; sub: string; full: string }[] = [
-  { k: 'WHO', head: 'accounts that matter', sub: 'ICP fit · intent · stage', full: 'Which account deserves attention right now?' },
-  { k: 'WHY', head: 'timing triggers', sub: 'funding · intent (Apollo) · usage shift', full: 'Why does it matter now?' },
-  { k: 'WHAT', head: 'next best action', sub: 'playbook step + message context', full: 'What is the next best action?' },
-  { k: 'WHICH', head: 'channel & owner', sub: 'email · WhatsApp · tasks', full: 'Which channel and owner should execute it?' },
-];
+const QUESTION_KEYS = ['who', 'why', 'what', 'which'] as const;
 
-const DETERMINISTIC = ['Business rules', 'Thresholds & gates', 'Routing', 'Frequency caps', 'Suppression', 'Compliance'];
-
-const AI_REASONING = ['Account research', 'Classification', 'Summarization', 'Prioritization', 'Personalization', 'Recommendations'];
-
-const CAPABILITIES = [
-  'Research',
-  'ICP scoring',
-  'Signals',
-  'Lifecycle',
-  'Next action',
-  'Personalize',
-  'Activation',
-  'Expansion',
-  'Risk',
-  'Experiments',
-];
+const DETERMINISTIC_KEYS = ['1', '2', '3', '4', '5', '6'] as const;
+const AI_KEYS = ['1', '2', '3', '4', '5', '6'] as const;
+const CAPABILITY_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10'] as const;
 
 export function OrchestratorNode() {
   const { learnings, sim, t } = useEngine();
@@ -49,18 +31,23 @@ export function OrchestratorNode() {
       </div>
       <div className="orch-intent">
         <ApolloBadge variant="mini" />
-        <span>Buying Intent → the WHY now behind every play</span>
+        <span>{t('orch.intent.banner')}</span>
       </div>
 
       <div className="node-body">
         <div className={`q-grid${processing ? ' q-grid--processing' : ''}`}>
-          {QUESTIONS.map((q, i) => (
-            <div key={q.k} className="q-row" style={{ '--i': i } as CSSProperties} title={q.full}>
-              <span className="q-key">{q.k}</span>
+          {QUESTION_KEYS.map((k, i) => (
+            <div
+              key={k}
+              className="q-row"
+              style={{ '--i': i } as CSSProperties}
+              title={t(`orch.${k}.full`)}
+            >
+              <span className="q-key">{k.toUpperCase()}</span>
               <span className="q-val">
-                <strong>{q.head}</strong>
+                <strong>{t(`orch.${k}.h`)}</strong>
                 <br />
-                {q.sub}
+                {t(`orch.${k}.s`)}
               </span>
             </div>
           ))}
@@ -68,21 +55,21 @@ export function OrchestratorNode() {
 
         <div className={`split${processing ? ' split--processing' : ''}`}>
           <div className="split-col split-col--det">
-            <h4>Deterministic</h4>
+            <h4>{t('orch.det.h')}</h4>
             <ul>
-              {DETERMINISTIC.map((d, i) => (
-                <li key={d} style={{ '--j': i } as CSSProperties}>
-                  {d}
+              {DETERMINISTIC_KEYS.map((k, i) => (
+                <li key={k} style={{ '--j': i } as CSSProperties}>
+                  {t(`orch.det.${k}`)}
                 </li>
               ))}
             </ul>
           </div>
           <div className="split-col split-col--ai">
-            <h4>AI reasoning</h4>
+            <h4>{t('orch.ai.h')}</h4>
             <ul>
-              {AI_REASONING.map((d, i) => (
-                <li key={d} style={{ '--j': i } as CSSProperties}>
-                  {d}
+              {AI_KEYS.map((k, i) => (
+                <li key={k} style={{ '--j': i } as CSSProperties}>
+                  {t(`orch.ai.${k}`)}
                 </li>
               ))}
             </ul>
@@ -90,9 +77,9 @@ export function OrchestratorNode() {
         </div>
 
         <div className="cap-grid">
-          {CAPABILITIES.map((cap) => (
-            <span key={cap} className="cap-chip">
-              {cap}
+          {CAPABILITY_KEYS.map((k) => (
+            <span key={k} className="cap-chip">
+              {t(`orch.cap.${k}`)}
             </span>
           ))}
         </div>

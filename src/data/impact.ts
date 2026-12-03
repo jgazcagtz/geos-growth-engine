@@ -25,7 +25,7 @@ export const IMPACT_METRICS: ImpactMetric[] = [
   { key: 'meetings', label: 'Meetings booked (30d)', value: '47', attribution: 'influenced', trend: '+12 vs prior', note: 'Discovery meetings from AI-researched sequences and handoffs.' },
   { key: 'qualified-meetings', label: 'Qualified meetings held', value: '31', attribution: 'influenced', trend: '66% show rate', note: 'Meetings that passed qualification evidence review.' },
   { key: 'sql-conversion', label: 'SQL → opportunity', value: '66%', attribution: 'attributed', trend: '+9pp vs holdout', note: '5% audience holdout isolates the engine’s effect.' },
-  { key: 'pipeline', label: 'Pipeline generated (QTD)', value: '$1.84M', attribution: 'attributed', trend: '$307K / SDR', note: 'Opportunities sourced by engine actions vs matched holdout.' },
+  { key: 'pipeline', label: 'Pipeline generated (QTD)', value: '$1.84M', attribution: 'attributed', trend: '$307K / SDR', note: 'Sourced by engine actions vs matched holdout (QTD). The Command Center\u2019s $4.7M is total open pipeline touched (multi-touch).' },
   { key: 'signal-contact', label: 'Signal → first contact', value: '26 min', attribution: 'attributed', trend: 'was 2.1 days', note: 'Median SLA from intent spike to human-approved touch.' },
   { key: 'research-saved', label: 'SDR research time saved', value: '11.4 h/wk', attribution: 'correlated', trend: 'per SDR', note: 'Time-tracking diff + SDR survey; AI briefs replace manual research.' },
   { key: 'activation', label: 'Signup → activation', value: '68%', attribution: 'attributed', trend: '+7pp vs holdout', note: 'Activated / new signups within 7 days · rolling 90d · includes the current simulated run.' , liveKey: 'activationRate' },
